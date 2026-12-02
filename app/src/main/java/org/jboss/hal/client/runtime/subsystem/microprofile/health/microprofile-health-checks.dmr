@@ -1,5 +1,5 @@
 {
-    "comment" => "This file is not used! It's just here to generate the base64 encoded version using https://github.com/hal/dmr.cmd",
+    "comment" => "This file is not used! It's just here to generate the base64 encoded version using https://github.com/hal-legacy/dmr.cmd",
     "description" => "Check the healthiness of the application server and its deployments",
     "attributes" => {
         "name" => {

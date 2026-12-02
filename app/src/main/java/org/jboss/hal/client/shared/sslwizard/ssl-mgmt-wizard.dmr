@@ -1,5 +1,5 @@
 {
-    "comment" => "This file is not used! It's just here to generate the base64 encoded version using https://github.com/hal/dmr.cmd",
+    "comment" => "This file is not used! It's just here to generate the base64 encoded version using https://github.com/hal-legacy/dmr.cmd",
     "description" => "A definition to enable SSL on the management interface, it combines elytron resources: key-store, key-manager, trust-manager, certificate-authority-account, server-ssl-context, http-interface",
     "attributes" => {
         "key-store" => {
