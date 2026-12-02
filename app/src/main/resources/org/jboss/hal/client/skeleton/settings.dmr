@@ -1,5 +1,5 @@
 {
-    "comment" => "This file is not used! It's just here to generate the base64 encoded version using https://github.com/hal/dmr.cmd. Please keep the attributes in sync with org.jboss.hal.config.Settings.Key",
+    "comment" => "This file is not used! It's just here to generate the base64 encoded version using https://github.com/hal-legacy/dmr.cmd. Please keep the attributes in sync with org.jboss.hal.config.Settings.Key",
     "attributes" => {
         "title" => {
             "type" => STRING,

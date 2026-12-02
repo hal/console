@@ -1,5 +1,5 @@
 {
-    "comment" => "This file is not used! It's just here to generate the base64 encoded version using https://github.com/hal/dmr.cmd",
+    "comment" => "This file is not used! It's just here to generate the base64 encoded version using https://github.com/hal-legacy/dmr.cmd",
     "description" => "An artificial resource description using different types and attribute combinations. Serves as a test and demo for all available form items in HAL with their different states (required, expression allowed, default value, ...). Some form items use a suggestion handler which lists the available subsystems. Modifications to the form fields are reflected as long as you stay on this page. They won't survive a browser refresh though.",
     "attributes" => {
 
