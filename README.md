@@ -13,7 +13,7 @@ In a nutshell the console uses the following technical stack:
 - [Java 11](https://jdk.java.net/java-se-ri/11)
 - [GWT](https://www.gwtproject.org/)
 - [GWTP](https://github.com/ArcBees/GWTP)
-- [Elemento](https://github.com/hal/elemento)
+- [Elemento](https://github.com/elemento-java/elemento)
 - [PouchDB](https://pouchdb.com/)
 - [PatternFly](https://www.patternfly.org/)
 - [Maven](https://maven.apache.org/) and [Parcel](https://parceljs.org/) 
