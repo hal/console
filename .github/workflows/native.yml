@@ -1,8 +1,21 @@
 name: Build Native Binaries
 
 on:
-  release:
-    types: [created]
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v3.7.22)'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v3.7.22)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
 
@@ -13,10 +26,10 @@ jobs:
       MVN: ./mvnw --show-version --batch-mode
     steps:
       - name: Checkout
-        id: checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
       - name: Setup GraalVM environment
-        id: setup-graalvm
         uses: DeLaGuardo/setup-graalvm@5.0
         with:
           graalvm: 22.3.0
@@ -25,30 +38,25 @@ jobs:
         id: read-version
         run: |
           VERSION=$( ./mvnw help:evaluate -Dexpression=project.version --non-recursive --quiet -DforceStdout )
-          echo "::set-output name=version::$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Wait for Maven Central
-        id: wait-for-maven-central
         uses: iFaxity/wait-on-action@v1
         with:
           resource: https://repo1.maven.org/maven2/org/jboss/hal/hal-bom/${{ steps.read-version.outputs.version }}/hal-bom-${{ steps.read-version.outputs.version }}.pom
           interval: 60000 # 1 minute
           timeout: 3600000 # 1 hour
       - name: Install Native Image
-        id: install-native-image
         run: gu install native-image
       - name: Build
-        id: build
         run: $MVN package --projects standalone --also-make -P native,prod,theme-hal
       - name: Upload
-        id: upload
-        uses: actions/upload-release-asset@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./standalone/target/hal-standalone-${{ steps.read-version.outputs.version }}-runner
-          asset_name: halconsole-${{ steps.read-version.outputs.version }}-linux
-          asset_content_type: application/octet-stream
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          VERSION: ${{ steps.read-version.outputs.version }}
+        run: |
+          cp "./standalone/target/hal-standalone-${VERSION}-runner" "halconsole-${VERSION}-linux"
+          gh release upload "$TAG" "halconsole-${VERSION}-linux" --repo "$GITHUB_REPOSITORY" --clobber
 
   macos:
     name: macOS Binary
@@ -57,10 +65,10 @@ jobs:
       MVN: mvn --show-version --batch-mode
     steps:
       - name: Checkout
-        id: checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag }}
       - name: Setup GraalVM environment
-        id: setup-graalvm
         uses: DeLaGuardo/setup-graalvm@5.0
         with:
           graalvm: 22.3.0
@@ -69,79 +77,22 @@ jobs:
         id: read-version
         run: |
           VERSION=$( ./mvnw help:evaluate -Dexpression=project.version --non-recursive --quiet -DforceStdout )
-          echo "::set-output name=version::$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Wait for Maven Central
-        id: wait-for-maven-central
         uses: iFaxity/wait-on-action@v1
         with:
           resource: https://repo1.maven.org/maven2/org/jboss/hal/hal-bom/${{ steps.read-version.outputs.version }}/hal-bom-${{ steps.read-version.outputs.version }}.pom
           interval: 60000 # 1 minute
           timeout: 3600000 # 1 hour
       - name: Install Native Image
-        id: install-native-image
         run: gu install native-image
       - name: Build
-        id: build
         run: $MVN package --projects standalone --also-make -P native,prod,theme-hal
       - name: Upload
-        id: upload
-        uses: actions/upload-release-asset@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./standalone/target/hal-standalone-${{ steps.read-version.outputs.version }}-runner
-          asset_name: halconsole-${{ steps.read-version.outputs.version }}-macos
-          asset_content_type: application/octet-stream
-
-  windows:
-    runs-on: windows-2019
-    name: Windows Binary
-    env:
-      MVN: .\mvnw.cmd --show-version --batch-mode
-    steps:
-      - name: Checkout
-        id: checkout
-        uses: actions/checkout@v7
-      - name: Setup GraalVM environment
-        id: setup-graalvm
-        uses: DeLaGuardo/setup-graalvm@5.0
-        with:
-          graalvm: 22.3.0
-          java: java11
-      - name: Read Version
-        id: read-version
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          VERSION: ${{ steps.read-version.outputs.version }}
         run: |
-          $version = (cmd /c ".\mvnw.cmd help:evaluate -Dexpression=project.version --non-recursive --quiet -DforceStdout") | Out-String
-          echo "::set-output name=version::${version}"
-      - name: Wait for Maven Central
-        id: wait-for-maven-central
-        uses: iFaxity/wait-on-action@v1
-        with:
-          resource: https://repo1.maven.org/maven2/org/jboss/hal/hal-bom/${{ steps.read-version.outputs.version }}/hal-bom-${{ steps.read-version.outputs.version }}.pom
-          interval: 60000 # 1 minute
-          timeout: 3600000 # 1 hour
-      - name: Install Native Image
-        id: install-native-image
-        run: gu.cmd install native-image
-      - name: Configure Pagefile
-        id: configure-pagefile
-        uses: al-cheb/configure-pagefile-action@v1.5
-      - name: Setup MSVC
-        id: setup-msvc
-        uses: ilammy/msvc-dev-cmd@v1.13.0
-      - name: Build
-        id: build
-        run: |
-          "C:\Program Files (x86)\Microsoft Visual Studio\2017\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
-          .\mvnw.cmd package -Pnative
-      - name: Upload
-        id: upload
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: .\standalone\target\hal-standalone-${{ steps.read-version.outputs.version }}-runner.exe
-          asset_name: halconsole-${{ steps.read-version.outputs.version }}-win64.exe
-          asset_content_type: application/octet-stream
+          cp "./standalone/target/hal-standalone-${VERSION}-runner" "halconsole-${VERSION}-macos"
+          gh release upload "$TAG" "halconsole-${VERSION}-macos" --repo "$GITHUB_REPOSITORY" --clobber
