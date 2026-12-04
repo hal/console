@@ -23,17 +23,18 @@ jobs:
     name: Linux Binary
     runs-on: ubuntu-latest
     env:
-      MVN: ./mvnw --show-version --batch-mode
+      MVN: ./mvnw --show-version --batch-mode --no-transfer-progress
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
-      - name: Setup GraalVM environment
-        uses: DeLaGuardo/setup-graalvm@5.0
+      - name: Setup Java 11
+        uses: actions/setup-java@v6.3.0
         with:
-          graalvm: 22.3.0
-          java: java11
+          java-version: 11
+          distribution: temurin
+          cache: maven
       - name: Read Version
         id: read-version
         run: |
@@ -45,10 +46,17 @@ jobs:
           resource: https://repo1.maven.org/maven2/org/jboss/hal/hal-bom/${{ steps.read-version.outputs.version }}/hal-bom-${{ steps.read-version.outputs.version }}.pom
           interval: 60000 # 1 minute
           timeout: 3600000 # 1 hour
-      - name: Install Native Image
-        run: gu install native-image
-      - name: Build
-        run: $MVN package --projects standalone --also-make -P native,prod,theme-hal
+      # GWT needs Java 11, tests already run in verify.yml and release.yml
+      - name: Build Console
+        run: $MVN install --projects app --also-make -P prod,theme-hal -DskipTests
+      - name: Setup GraalVM
+        uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm-community
+          java-version: '17'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build Native Binary
+        run: $MVN package --projects standalone -P native,prod,theme-hal -DskipTests
       - name: Upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -62,17 +70,18 @@ jobs:
     name: macOS Binary
     runs-on: macos-latest
     env:
-      MVN: mvn --show-version --batch-mode
+      MVN: ./mvnw --show-version --batch-mode --no-transfer-progress
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
-      - name: Setup GraalVM environment
-        uses: DeLaGuardo/setup-graalvm@5.0
+      - name: Setup Java 11
+        uses: actions/setup-java@v6.3.0
         with:
-          graalvm: 22.3.0
-          java: java11
+          java-version: 11
+          distribution: temurin
+          cache: maven
       - name: Read Version
         id: read-version
         run: |
@@ -84,10 +93,17 @@ jobs:
           resource: https://repo1.maven.org/maven2/org/jboss/hal/hal-bom/${{ steps.read-version.outputs.version }}/hal-bom-${{ steps.read-version.outputs.version }}.pom
           interval: 60000 # 1 minute
           timeout: 3600000 # 1 hour
-      - name: Install Native Image
-        run: gu install native-image
-      - name: Build
-        run: $MVN package --projects standalone --also-make -P native,prod,theme-hal
+      # GWT needs Java 11, tests already run in verify.yml and release.yml
+      - name: Build Console
+        run: $MVN install --projects app --also-make -P prod,theme-hal -DskipTests
+      - name: Setup GraalVM
+        uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm-community
+          java-version: '17'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build Native Binary
+        run: $MVN package --projects standalone -P native,prod,theme-hal -DskipTests
       - name: Upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
