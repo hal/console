@@ -1,8 +1,14 @@
 First off, thank you for considering contributing to HAL. It's people like you that make HAL such a great tool. HAL is an open source project, and we love to receive contributions from our community — you! There are many ways to contribute, from writing tutorials or blog posts, improving the documentation, submitting bug reports and feature requests or writing code which can be incorporated into HAL itself.
 
-We expect all contributors and users to follow our [Code of Conduct](CODE_OF_CONDUCT.md) when communicating through project channels. These include, but are not limited to: chat, issues, code.
+We expect all contributors and users to follow our [Code of Conduct](https://github.com/hal/.github/blob/main/CODE_OF_CONDUCT.md) when communicating through project channels. These include, but are not limited to: chat, issues, code. See also the [organization-wide contributing guide](https://github.com/hal/.github/blob/main/CONTRIBUTING.md), the [governance](https://github.com/hal/.github/blob/main/GOVERNANCE.md), and the [security policy](https://github.com/hal/.github/blob/main/SECURITY.md).
 
 All recent development happens in the branch `main`. There are additional [branches](https://hal.github.io/development/branches/) mainly used for maintenance.
+
+# Legal
+
+All original contributions to HAL are licensed under the [Apache License, version 2.0](https://www.apache.org/licenses/LICENSE-2.0), or, if another license is specified as governing the file or directory being modified, such other license.
+
+All contributions are subject to the [Developer Certificate of Origin (DCO)](https://developercertificate.org/). The DCO text is also included verbatim in the [dco.txt](https://github.com/hal/.github/blob/main/dco.txt) file. By submitting a pull request, you agree to the DCO.
 
 # One time setup
 
