@@ -61,9 +61,9 @@ jobs:
         run: |
           LATEST_TAG=$( git tag | sort -V | tail -1 )
           if [ "$LATEST_TAG" = "${{ steps.get-version.outputs.version }}" ]; then
-            echo "::set-output name=latest::true"
+            echo "latest=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::set-output name=latest::false"
+            echo "latest=false" >> "$GITHUB_OUTPUT"
           fi
       - id: standalone-latest
         if: steps.check-latest.outputs.latest == 'true'
@@ -93,6 +93,8 @@ jobs:
     name: Create GitHub Release
     needs: deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - id: get-version
         uses: battila7/get-version-action@v2.3.0
@@ -102,15 +104,19 @@ jobs:
         with:
           path: ./CHANGELOG.md
           version: ${{ steps.get-version.outputs.version-without-v }}
-      - uses: actions/create-release@v1
+      - name: Create release
         env:
-          # Don't use ${{ secrets.GITHUB_TOKEN }}
-          # This doesn't trigger the release event
-          # that is necessary for the native.yml workflow
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        with:
-          tag_name: ${{ steps.get-version.outputs.version }}
-          release_name: HAL ${{ steps.get-version.outputs.version-without-v }}.Final
-          body: ${{ steps.read-changelog.outputs.changes }}
-          draft: false
-          prerelease: false
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.get-version.outputs.version }}
+          TITLE: HAL ${{ steps.get-version.outputs.version-without-v }}.Final
+          NOTES: ${{ steps.read-changelog.outputs.changes }}
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES"
+
+  native:
+    name: Build Native Binaries
+    needs: release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/native.yml
+    with:
+      tag: ${{ github.ref_name }}
