@@ -58,3 +58,5 @@ See [branches](https://hal.github.io/development/branches/) for all details.
 This project uses the following licenses:
 
 * [Apache License 2.0](https://repository.jboss.org/licenses/apache-2.0.txt)
+
+The HAL logo is based on [HAL9000.svg](https://commons.wikimedia.org/wiki/File:HAL9000.svg) by Cryteria, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
