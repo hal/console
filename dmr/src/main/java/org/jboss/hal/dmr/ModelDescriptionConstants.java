@@ -313,7 +313,6 @@ public interface ModelDescriptionConstants {
     String EJB3 = "ejb3";
     String ELYTRON = "elytron";
     String ELYTRON_DOMAIN = "elytron-domain";
-    String ELYTRON_ENABLED = "elytron-enabled";
     String EMPTY = "empty";
     String ENABLED = "enabled";
     String ENABLING = "enabling";

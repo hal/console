@@ -217,7 +217,7 @@ public class JcaView extends HalViewImpl implements JcaPresenter.MyView {
 
         Form<ModelNode> wmAddForm = new ModelNodeForm.Builder<>(Ids.JCA_WORKMANAGER_ADD, wmMetadata)
                 .fromRequestProperties()
-                .include(NAME, ELYTRON_ENABLED)
+                .include(NAME)
                 .unsorted()
                 .build();
         AddResourceDialog wmAddDialog = new AddResourceDialog(resources.messages().addResourceTitle(wmType), wmAddForm,
@@ -228,7 +228,6 @@ public class JcaView extends HalViewImpl implements JcaPresenter.MyView {
                 .button(tableButtonFactory.remove(wmType, WORKMANAGER_TEMPLATE, api -> api.selectedRow().getName(),
                         () -> presenter.reload()))
                 .column(NAME)
-                .column(ELYTRON_ENABLED)
                 .column(new InlineAction<>(THREAD_POOLS,
                         row -> presenter.loadThreadPools(WORKMANAGER_TEMPLATE, row.getName())))
                 .build();
@@ -265,7 +264,7 @@ public class JcaView extends HalViewImpl implements JcaPresenter.MyView {
         dwmMetadata.makeWritable(QUEUE_LENGTH);
 
         Form<ModelNode> dwmAddForm = new ModelNodeForm.Builder<>(Ids.JCA_DISTRIBUTED_WORKMANAGER_ADD, dwmMetadata)
-                .include(NAME, ELYTRON_ENABLED)
+                .include(NAME)
                 .unsorted()
                 .fromRequestProperties()
                 .build();
@@ -277,7 +276,6 @@ public class JcaView extends HalViewImpl implements JcaPresenter.MyView {
                 .button(tableButtonFactory.remove(dwmType, DISTRIBUTED_WORKMANAGER_TEMPLATE,
                         api -> api.selectedRow().getName(), () -> presenter.reload()))
                 .column(NAME)
-                .column(ELYTRON_ENABLED)
                 .column(POLICY)
                 .column(SELECTOR)
                 .column(new InlineAction<>(Names.THREAD_POOLS,
