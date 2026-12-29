@@ -33,6 +33,15 @@ public class MapMappingTest {
     private static final String SPECIAL_VALUE = "value-with-special-characters-like.-:-@-;-=-?-!-#-$-%-&-[-]";
     private static final String KEY_SPECIAL_VALUE = KEY + "=" + SPECIAL_VALUE;
 
+    // HAL-1909: base64 encoded values contain '+' and '/'
+    private static final String BASE64_VALUE = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A+Mj/kwQ==";
+    // HAL-1917: java.text.MessageFormat tokens contain '{' and '}'
+    private static final String MESSAGE_FORMAT_VALUE = "<span class='hx_errorMsg'>{0}</span>";
+    // WFLY-18730: Angus Mail property lists are separated by spaces
+    private static final String SPACE_SEPARATED_VALUE = "LOGIN PLAIN DIGEST-MD5 NTLM";
+    // WFLY-18730: Angus Mail property lists are separated by commas
+    private static final String COMMA_SEPARATED_VALUE = "SUCCESS,FAILURE,DELAY";
+
     private PropertiesItem.MapMapping mapping;
 
     @Before
@@ -79,5 +88,67 @@ public class MapMappingTest {
     @Test
     public void validateSpecial() {
         assertTrue(mapping.validator().validate(KEY_SPECIAL_VALUE));
+    }
+
+    @Test
+    public void validateBase64() {
+        assertTrue(mapping.validator().validate(KEY + "=" + BASE64_VALUE));
+    }
+
+    @Test
+    public void validateMessageFormat() {
+        assertTrue(mapping.validator().validate(KEY + "=" + MESSAGE_FORMAT_VALUE));
+    }
+
+    @Test
+    public void validateSpaceSeparated() {
+        assertTrue(mapping.validator().validate(KEY + "=" + SPACE_SEPARATED_VALUE));
+    }
+
+    @Test
+    public void validateCommaSeparated() {
+        assertTrue(mapping.validator().validate(KEY + "=" + COMMA_SEPARATED_VALUE));
+    }
+
+    @Test
+    public void validateNewlineInValue() {
+        assertFalse(mapping.validator().validate(KEY + "=before\nafter"));
+    }
+
+    @Test
+    public void validateMissingEquals() {
+        assertFalse(mapping.validator().validate("no-equals-sign"));
+    }
+
+    @Test
+    public void validateMissingKey() {
+        assertFalse(mapping.validator().validate("=" + VALUE));
+    }
+
+    @Test
+    public void validateMissingValue() {
+        assertFalse(mapping.validator().validate(KEY + "="));
+    }
+
+    @Test
+    public void parseBase64() {
+        Map<String, String> map = mapping.parseTag(KEY + "=" + BASE64_VALUE);
+        assertEquals(1, map.size());
+        assertEquals(BASE64_VALUE, map.get(KEY));
+    }
+
+    @Test
+    public void parseMessageFormat() {
+        Map<String, String> map = mapping.parseTag(KEY + "=" + MESSAGE_FORMAT_VALUE);
+        assertEquals(1, map.size());
+        assertEquals(MESSAGE_FORMAT_VALUE, map.get(KEY));
+    }
+
+    /** The value is split at the first '=', so an '=' may appear in the value. */
+    @Test
+    public void parseEqualsInValue() {
+        Map<String, String> map = mapping.parseTag(KEY + "=a=b");
+        assertEquals(1, map.size());
+        assertEquals("a=b", map.get(KEY));
     }
 }
