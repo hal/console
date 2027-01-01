@@ -60,9 +60,10 @@ public class PropertiesItem extends TagsItem<Map<String, String>> {
         return getValue() == null || getValue().isEmpty();
     }
 
+    /** Only the key is restricted — the value accepts any character but a line break. */
     @Override
     public String allowedCharacters() {
-        return "- . : @ ; = ? ! # $ % & [ ] ( ) * _";
+        return "a-z A-Z 0-9 - . _ /";
     }
 
     @Override
@@ -96,8 +97,11 @@ public class PropertiesItem extends TagsItem<Map<String, String>> {
 
     static class MapMapping implements TagsMapping<Map<String, String>> {
 
-        private static final RegExp REGEX = RegExp.compile(
-                "^([\\w\\-\\.\\/]+)=([\\w\\-\\.\\/:\\@\\;\\=\\?\\!\\#\\$\\%\\&\\[\\]\\,\\(\\)\\*\\_]+)$"); // NON-NLS
+        // The value deliberately accepts any character but a line break: the tag manager is configured with the
+        // enter key as its only delimiter (TagsManager.Defaults), so no character is reserved, and it HTML-escapes
+        // tags before rendering them. Line breaks are excluded because they cannot be entered and would break the
+        // read-only rendering in asString(), which joins the properties with '\n'.
+        private static final RegExp REGEX = RegExp.compile("^([\\w\\-\\.\\/]+)=([^\\r\\n]+)$"); // NON-NLS
         private static final String EQ = "=";
 
         @Override
